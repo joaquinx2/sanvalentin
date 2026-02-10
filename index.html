@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Las Maravillosas Obras de Mariajose y Joaquin</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Poppins',sans-serif;background:#2e7d32;overflow-x:hidden;}
+
+#overlay{
+position:fixed;
+top:0;left:0;width:100%;height:100%;
+background:rgba(0,0,0,0.6);
+opacity:0;pointer-events:none;
+transition:opacity 1.5s ease;
+z-index:5;
+}
+
+#passwordScreen{height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;color:white;}
+input,textarea{padding:10px;border-radius:10px;border:none;margin:5px;width:80%;}
+button{padding:10px 20px;border:none;border-radius:10px;background:#ff4081;color:white;font-weight:bold;cursor:pointer;margin:5px;}
+
+#bookContainer{display:none;padding:20px;position:relative;z-index:10;}
+
+.cover{background:pink;height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.4);animation:fadeIn 2s ease;}
+.cover h1{font-family:'Great Vibes',cursive;font-size:55px;color:red;animation:glow 2s infinite alternate;}
+
+@keyframes glow{from{text-shadow:0 0 10px red;}to{text-shadow:0 0 30px #ff1744;}}
+
+.page{display:none;background:url('https://www.transparenttextures.com/patterns/aged-paper.png');padding:20px;border-radius:20px;margin-top:20px;animation:pageFade 1s ease;}
+.gallery img,.gallery video{width:100%;margin-bottom:10px;border-radius:15px;}
+.nav{text-align:center;margin-top:10px;}
+.editor{background:rgba(255,255,255,0.85);padding:10px;border-radius:15px;margin-bottom:15px;}
+
+.floating{position:fixed;font-size:25px;animation:floatUp 6s linear forwards;pointer-events:none;z-index:20;}
+@keyframes floatUp{0%{transform:translateY(0) scale(0.5);opacity:0;}20%{opacity:1;}100%{transform:translateY(-700px) scale(1.2);opacity:0;}}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.8);}to{opacity:1;transform:scale(1);}}
+@keyframes pageFade{from{opacity:0;transform:translateX(50px);}to{opacity:1;transform:translateX(0);}}
+
+.music-control{position:fixed;bottom:15px;left:15px;z-index:1000;}
+iframe{display:none;}
+
+#finalMessage{
+position:fixed;
+top:50%;left:50%;
+transform:translate(-50%,-50%) scale(0);
+background:white;
+padding:40px;
+border-radius:25px;
+text-align:center;
+font-family:'Great Vibes',cursive;
+font-size:40px;
+color:#d50000;
+box-shadow:0 20px 50px rgba(0,0,0,0.5);
+transition:transform 0.8s ease;
+z-index:50;
+}
+
+</style>
+</head>
+<body>
+
+<div id="overlay"></div>
+
+<div id="passwordScreen">
+<h2>Ingresa la contraseña 💖</h2>
+<input type="password" id="passwordInput">
+<button onclick="checkPassword()">Entrar</button>
+<p id="error"></p>
+</div>
+
+<div id="bookContainer">
+<div class="cover" id="cover">
+<h1>❤️ Mariajose y Joaquin ❤️</h1>
+<button onclick="openBook()">Abrir Nuestro Libro</button>
+</div>
+<div id="pages"></div>
+<div class="nav">
+<button onclick="prevPage()">⬅ Anterior</button>
+<button onclick="nextPage()">Siguiente ➡</button>
+<button onclick="showFinal()">💖 Sorpresa Final</button>
+</div>
+</div>
+
+<div id="finalMessage"><span id='typeText'></span><br><br><span id='signature' style='font-size:45px; background:linear-gradient(45deg,gold,#ffd700,#ffea00); -webkit-background-clip:text; color:transparent; text-shadow:0 0 20px rgba(255,215,0,0.8); display:none;'>Joaquin Godoy 💖</span></div>
+
+<div class="music-control">
+<button onclick="toggleMusic()">🎵 Activar / Pausar Música</button>
+</div>
+
+<audio id="pageSound" src="https://www.soundjay.com/misc/sounds/page-flip-01a.mp3"></audio>
+<audio id="magicSound" src="https://www.soundjay.com/misc/sounds/magic-chime-01.mp3"></audio>
+
+<iframe id="musicFrame" src="https://www.youtube.com/embed/aDCcLQto5BM?enablejsapi=1" allow="autoplay"></iframe>
+
+<script>
+const passwordCorrect="pastelito y perra";
+let currentPage=0;
+const totalPages=6;
+let musicPlaying=false;
+
+function checkPassword(){
+let input=document.getElementById("passwordInput").value;
+if(input===passwordCorrect){
+document.getElementById("passwordScreen").style.display="none";
+document.getElementById("bookContainer").style.display="block";
+initPages();
+}else{
+document.getElementById("error").innerText="Contraseña incorrecta";
+}
+}
+
+function openBook(){
+document.getElementById("overlay").style.opacity="1";
+document.getElementById("cover").style.display="none";
+showPage(0);
+launchTulipsAndHearts();
+}
+
+function launchTulipsAndHearts(){
+for(let i=0;i<40;i++){
+setTimeout(()=>{
+let el=document.createElement("div");
+el.className="floating";
+el.style.left=Math.random()*100+"vw";
+el.innerHTML=Math.random()>0.5?"🌷":"❤️";
+document.body.appendChild(el);
+setTimeout(()=>el.remove(),6000);
+},i*120);
+}
+}
+
+function toggleMusic(){
+let frame=document.getElementById("musicFrame");
+if(!musicPlaying){frame.src+="&autoplay=1";musicPlaying=true;}else{frame.src=frame.src.replace("&autoplay=1","");musicPlaying=false;}
+}
+
+function initPages(){
+const container=document.getElementById("pages");
+for(let i=0;i<totalPages;i++){
+let page=document.createElement("div");
+page.className="page";
+page.id="page"+i;
+page.innerHTML=`<div class='editor'><h3>Editar Página ${i+1}</h3><textarea placeholder='Escribe tu mensaje aquí...' onchange='saveText(${i},this.value)'></textarea><input type='file' accept='image/*' multiple onchange='addImages(event,${i})'><input type='file' accept='video/*' multiple onchange='addVideos(event,${i})'></div><div class='content' id='content${i}'></div>`;
+container.appendChild(page);
+}
+}
+
+function showPage(index){
+document.getElementById("pageSound").play();
+document.querySelectorAll('.page').forEach(p=>p.style.display='none');
+document.getElementById('page'+index).style.display='block';
+currentPage=index;
+renderContent(index);
+}
+
+function nextPage(){if(currentPage<totalPages-1)showPage(currentPage+1);} 
+function prevPage(){if(currentPage>0)showPage(currentPage-1);} 
+
+function saveText(page,text){localStorage.setItem('text'+page,text);renderContent(page);} 
+function addImages(e,page){let arr=JSON.parse(localStorage.getItem('images'+page)||'[]');for(let f of e.target.files){arr.push(URL.createObjectURL(f));}localStorage.setItem('images'+page,JSON.stringify(arr));renderContent(page);} 
+function addVideos(e,page){let arr=JSON.parse(localStorage.getItem('videos'+page)||'[]');for(let f of e.target.files){arr.push(URL.createObjectURL(f));}localStorage.setItem('videos'+page,JSON.stringify(arr));renderContent(page);} 
+
+function renderContent(page){let content=document.getElementById('content'+page);let text=localStorage.getItem('text'+page)||'';let images=JSON.parse(localStorage.getItem('images'+page)||'[]');let videos=JSON.parse(localStorage.getItem('videos'+page)||'[]');content.innerHTML=`<p>${text}</p><div class='gallery'></div>`;let gallery=content.querySelector('.gallery');images.forEach(src=>{gallery.innerHTML+=`<img src='${src}'>`;});videos.forEach(src=>{gallery.innerHTML+=`<video controls src='${src}'></video>`;});}
+
+function showFinal(){
+    const message = "Mariajose, siempre serás mi obra más hermosa ❤️";
+    const typeEl = document.getElementById("typeText");
+    const signature = document.getElementById("signature");
+    typeEl.innerHTML = "";
+    document.getElementById("finalMessage").style.transform="translate(-50%,-50%) scale(1)";
+    let i = 0;
+    let typing = setInterval(()=>{
+        typeEl.innerHTML += message.charAt(i);
+        i++;
+        if(i >= message.length){
+            clearInterval(typing);
+            setTimeout(()=>{
+                signature.style.display = "block";
+                document.getElementById("magicSound").play();
+            },800);
+        }
+    },60);
+    launchTulipsAndHearts();
+}
+
+</script>
+
+</body>
+</html>
